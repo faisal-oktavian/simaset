@@ -1,0 +1,109 @@
+erDiagram
+  asset {
+    bigint idasset PK
+    bigint idmaster_acquisition_source FK
+    bigint idmaster_building FK
+    bigint idmaster_condition FK
+    bigint idmaster_funding_source FK
+    bigint idmaster_kib FK
+    bigint idmaster_product FK
+    bigint idmaster_room FK
+    bigint idmaster_unit FK
+    bigint idmaster_vendor FK
+    varchar asset_code
+    varchar asset_name
+    enum asset_source_type
+    date acquisition_date
+    decimal acquisition_value
+    enum asset_usage_type
+    enum asset_status
+    decimal latitude
+    decimal longitude
+  }
+  asset_photo {
+    bigint idasset_photo PK
+    bigint idasset FK
+    varchar file_path
+  }
+  asset_qr {
+    bigint idasset_qr PK
+    bigint idasset FK
+    varchar qr_code
+    varchar qr_token
+  }
+  master_product {
+    bigint idmaster_product PK
+    bigint idmaster_category_product FK
+    bigint idmaster_kib FK
+    varchar product_code
+    varchar product_name
+    enum service_type
+  }
+  master_kib {
+    bigint idmaster_kib PK
+    varchar kib_code
+    varchar kib_name
+  }
+  master_acquisition_source {
+    bigint idmaster_acquisition_source PK
+    varchar source_code
+    varchar source_name
+  }
+  master_funding_source {
+    bigint idmaster_funding_source PK
+    varchar funding_code
+    varchar funding_name
+  }
+  master_vendor {
+    bigint idmaster_vendor PK
+    varchar vendor_code
+    varchar vendor_name
+    varchar vendor_type
+  }
+  master_condition {
+    bigint idmaster_condition PK
+    varchar condition_code
+    varchar condition_name
+  }
+  master_unit {
+    bigint idmaster_unit PK
+    varchar unit_code
+    varchar unit_name
+    varchar unit_type
+  }
+  master_building {
+    bigint idmaster_building PK
+    varchar building_code
+    varchar building_name
+    decimal latitude
+    decimal longitude
+  }
+  master_room {
+    bigint idmaster_room PK
+    bigint idmaster_building FK
+    bigint idmaster_unit FK
+    varchar room_code
+    varchar room_name
+    int floor_number
+  }
+  users {
+    int id PK
+    int idrole FK
+    varchar nama
+    varchar email
+  }
+  master_acquisition_source ||--o{ asset : "idmaster_acquisition_source"
+  master_building ||--o{ asset : "idmaster_building"
+  master_condition ||--o{ asset : "idmaster_condition"
+  master_funding_source |o--o{ asset : "idmaster_funding_source"
+  master_kib ||--o{ asset : "idmaster_kib"
+  master_product ||--o{ asset : "idmaster_product"
+  master_room |o--o{ asset : "idmaster_room"
+  master_unit ||--o{ asset : "idmaster_unit"
+  master_vendor |o--o{ asset : "idmaster_vendor"
+  asset ||--o| asset_photo : "idasset"
+  asset ||--o| asset_qr : "idasset"
+  master_kib ||--o{ master_product : "idmaster_kib"
+  master_building ||--o{ master_room : "idmaster_building"
+  master_unit ||--o{ master_room : "idmaster_unit"
+  users |o..o{ asset : "responsible_user_id"

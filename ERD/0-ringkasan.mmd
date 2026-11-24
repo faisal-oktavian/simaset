@@ -1,0 +1,143 @@
+erDiagram
+  approval_action {
+  }
+  approval_request {
+  }
+  approval_step {
+  }
+  asset {
+  }
+  asset_borrowing {
+  }
+  asset_borrowing_detail {
+  }
+  asset_damage {
+  }
+  asset_damage_inspection {
+  }
+  asset_damage_photo {
+  }
+  asset_disposal {
+  }
+  asset_disposal_detail {
+  }
+  asset_inventory {
+  }
+  asset_inventory_detail {
+  }
+  asset_inventory_photo {
+  }
+  asset_maintenance {
+  }
+  asset_maintenance_photo {
+  }
+  asset_mutation {
+  }
+  asset_mutation_detail {
+  }
+  asset_photo {
+  }
+  asset_qr {
+  }
+  audit_trail {
+  }
+  kir {
+  }
+  kir_detail {
+  }
+  master_acquisition_source {
+  }
+  master_building {
+  }
+  master_category_product {
+  }
+  master_condition {
+  }
+  master_funding_source {
+  }
+  master_kib {
+  }
+  master_product {
+  }
+  master_room {
+  }
+  master_technical_team {
+  }
+  master_unit {
+  }
+  master_vendor {
+  }
+  role {
+  }
+  users {
+  }
+  user_access {
+  }
+  approval_request ||--o{ approval_action : "idapproval_request"
+  approval_step ||--o{ approval_action : "idapproval_step"
+  users ||--o{ approval_action : "iduser"
+  users ||--o{ approval_request : "requested_by"
+  approval_request ||--o{ approval_step : "idapproval_request"
+  users |o--o{ approval_step : "user_id"
+  master_acquisition_source ||--o{ asset : "idmaster_acquisition_source"
+  master_building ||--o{ asset : "idmaster_building"
+  master_condition ||--o{ asset : "idmaster_condition"
+  master_funding_source |o--o{ asset : "idmaster_funding_source"
+  master_kib ||--o{ asset : "idmaster_kib"
+  master_product ||--o{ asset : "idmaster_product"
+  master_room |o--o{ asset : "idmaster_room"
+  master_unit ||--o{ asset : "idmaster_unit"
+  master_vendor |o--o{ asset : "idmaster_vendor"
+  master_unit ||--o{ asset_borrowing : "borrower_unit_id"
+  asset ||--o{ asset_borrowing_detail : "idasset"
+  asset_borrowing ||--o{ asset_borrowing_detail : "idasset_borrowing"
+  asset ||--o{ asset_damage : "idasset"
+  master_unit ||--o{ asset_damage : "reported_by_unit_id"
+  asset_damage ||--o{ asset_damage_inspection : "idasset_damage"
+  master_technical_team ||--o{ asset_damage_inspection : "technical_team_id"
+  asset_damage ||--o{ asset_damage_photo : "idasset_damage"
+  asset ||--o{ asset_disposal_detail : "idasset"
+  asset_disposal ||--o{ asset_disposal_detail : "idasset_disposal"
+  asset |o--o{ asset_inventory_detail : "idasset"
+  asset_inventory ||--o{ asset_inventory_detail : "idasset_inventory"
+  asset_inventory_detail ||--o{ asset_inventory_photo : "idasset_inventory_detail"
+  asset ||--o{ asset_maintenance : "idasset"
+  master_technical_team |o--o{ asset_maintenance : "technical_team_id"
+  master_vendor |o--o{ asset_maintenance : "vendor_id"
+  asset_maintenance ||--o{ asset_maintenance_photo : "idasset_maintenance"
+  asset ||--o{ asset_mutation_detail : "idasset"
+  asset_mutation ||--o{ asset_mutation_detail : "idasset_mutation"
+  asset ||--o| asset_photo : "idasset"
+  asset ||--o| asset_qr : "idasset"
+  master_building |o--o{ kir : "idmaster_building"
+  master_room |o--o{ kir : "idmaster_room"
+  master_unit |o--o{ kir : "idmaster_unit"
+  asset ||--o{ kir_detail : "idasset"
+  kir ||--o{ kir_detail : "idkir"
+  master_category_product ||--o{ master_product : "idmaster_category_product"
+  master_kib ||--o{ master_product : "idmaster_kib"
+  master_building ||--o{ master_room : "idmaster_building"
+  master_unit ||--o{ master_room : "idmaster_unit"
+  master_unit |o--o{ master_technical_team : "idmaster_unit"
+  role |o--o{ users : "idrole"
+  users ||--o{ user_access : "user_id"
+  master_unit |o..o{ asset_inventory : "idmaster_unit"
+  master_building |o..o{ asset_inventory : "idmaster_building"
+  master_room |o..o{ asset_inventory : "idmaster_room"
+  master_unit |o..o{ asset_mutation_detail : "old_unit_id"
+  master_unit |o..o{ asset_mutation_detail : "new_unit_id"
+  master_room |o..o{ asset_mutation_detail : "old_room_id"
+  master_room |o..o{ asset_mutation_detail : "new_room_id"
+  users |o..o{ asset : "responsible_user_id"
+  users |o..o{ asset_borrowing : "approved_by"
+  users |o..o{ asset_disposal : "approved_by"
+  users |o..o{ asset_mutation : "approved_by"
+  users |o..o{ asset_damage : "concluded_by"
+  users |o..o{ asset_damage_inspection : "inspected_by"
+  users |o..o{ audit_trail : "iduser"
+  role |o..o{ approval_step : "role_id"
+  approval_request ||..o{ asset_damage : "module/reference_id"
+  approval_request ||..o{ asset_maintenance : "module/reference_id"
+  approval_request ||..o{ asset_mutation : "module/reference_id"
+  approval_request ||..o{ asset_borrowing : "module/reference_id"
+  approval_request ||..o{ asset_disposal : "module/reference_id"

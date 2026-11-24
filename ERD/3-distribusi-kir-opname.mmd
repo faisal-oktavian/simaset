@@ -1,0 +1,140 @@
+erDiagram
+  asset {
+    bigint idasset PK
+    bigint idmaster_acquisition_source FK
+    bigint idmaster_building FK
+    bigint idmaster_condition FK
+    bigint idmaster_funding_source FK
+    bigint idmaster_kib FK
+    bigint idmaster_product FK
+    bigint idmaster_room FK
+    bigint idmaster_unit FK
+    bigint idmaster_vendor FK
+    varchar asset_code
+    varchar asset_name
+    enum asset_source_type
+    date acquisition_date
+    decimal acquisition_value
+    enum asset_usage_type
+    enum asset_status
+    decimal latitude
+    decimal longitude
+  }
+  asset_mutation {
+    bigint idasset_mutation PK
+    varchar mutation_number
+    enum mutation_type
+    enum status_mutation
+  }
+  asset_mutation_detail {
+    bigint idasset_mutation_detail PK
+    bigint idasset FK
+    bigint idasset_mutation FK
+    bigint old_unit_id
+    bigint new_unit_id
+    bigint old_room_id
+    bigint new_room_id
+  }
+  asset_borrowing {
+    bigint idasset_borrowing PK
+    bigint borrower_unit_id FK
+    varchar borrowing_number
+    varchar borrower_person
+    enum status_borrowing
+  }
+  asset_borrowing_detail {
+    bigint idasset_borrowing_detail PK
+    bigint idasset FK
+    bigint idasset_borrowing FK
+    varchar condition_before
+    varchar condition_after
+  }
+  kir {
+    bigint idkir PK
+    bigint idmaster_building FK
+    bigint idmaster_room FK
+    bigint idmaster_unit FK
+    varchar kir_number
+    enum kir_scope
+    date period_start
+    date period_end
+  }
+  kir_detail {
+    bigint idkir_detail PK
+    bigint idasset FK
+    bigint idkir FK
+    enum verification_status
+  }
+  asset_inventory {
+    bigint idasset_inventory PK
+    varchar inventory_number
+    enum inventory_method
+    enum status_inventory
+  }
+  asset_inventory_detail {
+    bigint idasset_inventory_detail PK
+    bigint idasset FK
+    bigint idasset_inventory FK
+    enum verification_status
+  }
+  asset_inventory_photo {
+    bigint idasset_inventory_photo PK
+    bigint idasset_inventory_detail FK
+    enum photo_type
+    varchar file_path
+  }
+  master_unit {
+    bigint idmaster_unit PK
+    varchar unit_code
+    varchar unit_name
+    varchar unit_type
+  }
+  master_building {
+    bigint idmaster_building PK
+    varchar building_code
+    varchar building_name
+    decimal latitude
+    decimal longitude
+  }
+  master_room {
+    bigint idmaster_room PK
+    bigint idmaster_building FK
+    bigint idmaster_unit FK
+    varchar room_code
+    varchar room_name
+    int floor_number
+  }
+  users {
+    int id PK
+    int idrole FK
+    varchar nama
+    varchar email
+  }
+  master_building ||--o{ asset : "idmaster_building"
+  master_room |o--o{ asset : "idmaster_room"
+  master_unit ||--o{ asset : "idmaster_unit"
+  master_unit ||--o{ asset_borrowing : "borrower_unit_id"
+  asset ||--o{ asset_borrowing_detail : "idasset"
+  asset_borrowing ||--o{ asset_borrowing_detail : "idasset_borrowing"
+  asset |o--o{ asset_inventory_detail : "idasset"
+  asset_inventory ||--o{ asset_inventory_detail : "idasset_inventory"
+  asset_inventory_detail ||--o{ asset_inventory_photo : "idasset_inventory_detail"
+  asset ||--o{ asset_mutation_detail : "idasset"
+  asset_mutation ||--o{ asset_mutation_detail : "idasset_mutation"
+  master_building |o--o{ kir : "idmaster_building"
+  master_room |o--o{ kir : "idmaster_room"
+  master_unit |o--o{ kir : "idmaster_unit"
+  asset ||--o{ kir_detail : "idasset"
+  kir ||--o{ kir_detail : "idkir"
+  master_building ||--o{ master_room : "idmaster_building"
+  master_unit ||--o{ master_room : "idmaster_unit"
+  master_unit |o..o{ asset_inventory : "idmaster_unit"
+  master_building |o..o{ asset_inventory : "idmaster_building"
+  master_room |o..o{ asset_inventory : "idmaster_room"
+  master_unit |o..o{ asset_mutation_detail : "old_unit_id"
+  master_unit |o..o{ asset_mutation_detail : "new_unit_id"
+  master_room |o..o{ asset_mutation_detail : "old_room_id"
+  master_room |o..o{ asset_mutation_detail : "new_room_id"
+  users |o..o{ asset : "responsible_user_id"
+  users |o..o{ asset_borrowing : "approved_by"
+  users |o..o{ asset_mutation : "approved_by"

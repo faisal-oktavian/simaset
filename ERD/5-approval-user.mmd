@@ -1,0 +1,109 @@
+erDiagram
+  approval_request {
+    bigint idapproval_request PK
+    bigint requested_by FK
+    varchar approval_number
+    varchar module
+    varchar reference_type
+    varchar reference_id
+    enum status_approval
+  }
+  approval_step {
+    bigint idapproval_step PK
+    bigint idapproval_request FK
+    bigint user_id FK
+    int step_number
+    varchar step_name
+    enum status_step
+  }
+  approval_action {
+    bigint idapproval_action PK
+    bigint idapproval_request FK
+    bigint idapproval_step FK
+    bigint iduser FK
+    enum action
+    datetime action_date
+  }
+  users {
+    int id PK
+    int idrole FK
+    varchar nama
+    varchar email
+  }
+  role {
+    int idrole PK
+    varchar name
+    varchar title
+  }
+  user_access {
+    int iduser_access PK
+    int user_id FK
+    varchar menu_name
+    tinyint access
+  }
+  audit_trail {
+    bigint idaudit_trail PK
+    varchar username
+    varchar action
+    varchar module
+    varchar entity_type
+    varchar entity_id
+  }
+  asset_damage {
+    bigint idasset_damage PK
+    bigint idasset FK
+    bigint reported_by_unit_id FK
+    varchar damage_number
+    enum priority
+    enum status_damage
+    enum recommended_action
+  }
+  asset_maintenance {
+    bigint idasset_maintenance PK
+    bigint idasset FK
+    bigint technical_team_id FK
+    bigint vendor_id FK
+    varchar maintenance_number
+    enum maintenance_type
+    enum maintenance_method
+    decimal maintenance_cost
+    enum status_maintenance
+  }
+  asset_mutation {
+    bigint idasset_mutation PK
+    varchar mutation_number
+    enum mutation_type
+    enum status_mutation
+  }
+  asset_borrowing {
+    bigint idasset_borrowing PK
+    bigint borrower_unit_id FK
+    varchar borrowing_number
+    varchar borrower_person
+    enum status_borrowing
+  }
+  asset_disposal {
+    bigint idasset_disposal PK
+    varchar disposal_number
+    enum disposal_method
+    enum status_disposal
+  }
+  approval_request ||--o{ approval_action : "idapproval_request"
+  approval_step ||--o{ approval_action : "idapproval_step"
+  users ||--o{ approval_action : "iduser"
+  users ||--o{ approval_request : "requested_by"
+  approval_request ||--o{ approval_step : "idapproval_request"
+  users |o--o{ approval_step : "user_id"
+  role |o--o{ users : "idrole"
+  users ||--o{ user_access : "user_id"
+  users |o..o{ asset_borrowing : "approved_by"
+  users |o..o{ asset_disposal : "approved_by"
+  users |o..o{ asset_mutation : "approved_by"
+  users |o..o{ asset_damage : "concluded_by"
+  users |o..o{ audit_trail : "iduser"
+  role |o..o{ approval_step : "role_id"
+  approval_request ||..o{ asset_damage : "module/reference_id"
+  approval_request ||..o{ asset_maintenance : "module/reference_id"
+  approval_request ||..o{ asset_mutation : "module/reference_id"
+  approval_request ||..o{ asset_borrowing : "module/reference_id"
+  approval_request ||..o{ asset_disposal : "module/reference_id"

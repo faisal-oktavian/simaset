@@ -1,0 +1,115 @@
+erDiagram
+  asset {
+    bigint idasset PK
+    bigint idmaster_acquisition_source FK
+    bigint idmaster_building FK
+    bigint idmaster_condition FK
+    bigint idmaster_funding_source FK
+    bigint idmaster_kib FK
+    bigint idmaster_product FK
+    bigint idmaster_room FK
+    bigint idmaster_unit FK
+    bigint idmaster_vendor FK
+    varchar asset_code
+    varchar asset_name
+    enum asset_source_type
+    date acquisition_date
+    decimal acquisition_value
+    enum asset_usage_type
+    enum asset_status
+    decimal latitude
+    decimal longitude
+  }
+  asset_damage {
+    bigint idasset_damage PK
+    bigint idasset FK
+    bigint reported_by_unit_id FK
+    varchar damage_number
+    enum priority
+    enum status_damage
+    enum recommended_action
+  }
+  asset_damage_inspection {
+    bigint idasset_damage_inspection PK
+    bigint idasset_damage FK
+    bigint technical_team_id FK
+    enum inspection_status
+    varchar condition_code
+  }
+  asset_damage_photo {
+    bigint idasset_damage_photo PK
+    bigint idasset_damage FK
+    enum photo_type
+    varchar file_path
+  }
+  asset_maintenance {
+    bigint idasset_maintenance PK
+    bigint idasset FK
+    bigint technical_team_id FK
+    bigint vendor_id FK
+    varchar maintenance_number
+    enum maintenance_type
+    enum maintenance_method
+    decimal maintenance_cost
+    enum status_maintenance
+  }
+  asset_maintenance_photo {
+    bigint idasset_maintenance_photo PK
+    bigint idasset_maintenance FK
+    enum photo_type
+    varchar file_path
+  }
+  asset_disposal {
+    bigint idasset_disposal PK
+    varchar disposal_number
+    enum disposal_method
+    enum status_disposal
+  }
+  asset_disposal_detail {
+    bigint idasset_disposal_detail PK
+    bigint idasset FK
+    bigint idasset_disposal FK
+    enum verification_status
+  }
+  master_technical_team {
+    bigint idmaster_technical_team PK
+    bigint idmaster_unit FK
+    varchar team_code
+    varchar team_name
+  }
+  master_vendor {
+    bigint idmaster_vendor PK
+    varchar vendor_code
+    varchar vendor_name
+    varchar vendor_type
+  }
+  master_unit {
+    bigint idmaster_unit PK
+    varchar unit_code
+    varchar unit_name
+    varchar unit_type
+  }
+  users {
+    int id PK
+    int idrole FK
+    varchar nama
+    varchar email
+  }
+  master_unit ||--o{ asset : "idmaster_unit"
+  master_vendor |o--o{ asset : "idmaster_vendor"
+  asset ||--o{ asset_damage : "idasset"
+  master_unit ||--o{ asset_damage : "reported_by_unit_id"
+  asset_damage ||--o{ asset_damage_inspection : "idasset_damage"
+  master_technical_team ||--o{ asset_damage_inspection : "technical_team_id"
+  asset_damage ||--o{ asset_damage_photo : "idasset_damage"
+  asset ||--o{ asset_disposal_detail : "idasset"
+  asset_disposal ||--o{ asset_disposal_detail : "idasset_disposal"
+  asset ||--o{ asset_maintenance : "idasset"
+  master_technical_team |o--o{ asset_maintenance : "technical_team_id"
+  master_vendor |o--o{ asset_maintenance : "vendor_id"
+  asset_maintenance ||--o{ asset_maintenance_photo : "idasset_maintenance"
+  master_unit |o--o{ master_technical_team : "idmaster_unit"
+  users |o..o{ asset : "responsible_user_id"
+  users |o..o{ asset_disposal : "approved_by"
+  users |o..o{ asset_damage : "concluded_by"
+  users |o..o{ asset_damage_inspection : "inspected_by"
