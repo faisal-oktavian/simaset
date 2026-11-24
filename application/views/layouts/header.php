@@ -292,7 +292,7 @@
         <div class="relative" x-data="{ dropdownOpen: false }" @click.outside="dropdownOpen = false">
           <a class="flex items-center text-gray-700 dark:text-gray-400" href="#" @click.prevent="dropdownOpen = ! dropdownOpen" >
             <span class="relative mr-3 block h-11 w-11 shrink-0 overflow-hidden rounded-full border border-gray-200 dark:border-gray-800 rtl:mr-0 rtl:ml-3" >
-              <img src="<?= base_url('assets/images/') ?>user/owner.png" alt="User" class="block h-full w-full rounded-full object-cover object-center" />
+              <img src="<?= base_url('assets/images/') ?>user/avatar_blank.png" alt="User" class="block h-full w-full rounded-full object-cover object-center" />
             </span>
 
             <span class="text-theme-sm mr-1 block font-medium rtl:mr-0 rtl:ml-1">

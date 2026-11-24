@@ -7,7 +7,7 @@
       content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
     />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>Login | Master Backend</title>
+    <title>Masuk | Simaset Manajemen Aset</title>
     <meta name="csrf-name" content="<?= $this->security->get_csrf_token_name() ?>" />
     <meta name="csrf-hash" content="<?= $this->security->get_csrf_hash() ?>" />
     <link rel="icon" href="<?= base_url('assets/images/favicon.ico') ?>" />
@@ -35,28 +35,50 @@
     <!-- ===== Preloader End ===== -->
 
     <!-- ===== Page Wrapper Start ===== -->
-    <div class="relative z-1 bg-white p-6 sm:p-0 dark:bg-gray-900">
+    <div class="relative z-1 min-h-screen bg-gray-50 dark:bg-gray-900">
       <div
-        class="relative flex h-screen w-full flex-col justify-center sm:p-0 lg:flex-row dark:bg-gray-900"
+        class="relative flex min-h-screen w-full flex-col sm:p-0 lg:flex-row dark:bg-gray-900"
       >
-        <!-- Form -->
-        <div class="flex w-full flex-1 flex-col lg:w-1/2">
-          <div class="mx-auto w-full max-w-md pt-10"></div>
+        <!-- Login form -->
+        <div class="order-2 flex w-full flex-1 flex-col bg-gradient-to-br from-blue-light-25 via-white to-gray-50 px-6 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 lg:order-2 lg:w-1/2 lg:px-12 xl:px-16">
           <div
-            class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center"
+            class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8 sm:py-14"
           >
+            <div class="mb-8 lg:hidden">
+              <a href="<?= site_url('login') ?>" class="mb-5 inline-flex items-center gap-3">
+                <img src="<?= base_url('assets/images/logo/logo-icon.svg') ?>" alt="" class="h-10 w-10" />
+                <span class="text-xl font-bold tracking-tight text-gray-800 dark:text-white">Sima<span class="text-brand-500">set</span></span>
+              </a>
+              <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-950 via-indigo-950 to-blue-light-950 px-5 py-4 shadow-lg shadow-brand-950/15">
+                <div class="absolute -right-4 -top-10 h-28 w-28 rounded-full border border-white/10"></div>
+                <div class="absolute -right-1 -top-7 h-20 w-20 rounded-full border border-white/10"></div>
+                <div class="relative flex items-center gap-3">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-blue-light-200">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M3.75 9.75 12 4.5l8.25 5.25v9A1.5 1.5 0 0 1 18.75 20.25h-13.5A1.5 1.5 0 0 1 3.75 18.75v-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                      <path d="M9 20.25v-6h6v6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <p class="text-sm font-semibold text-white">Satu sistem. Semua aset.</p>
+                    <p class="mt-0.5 text-xs text-blue-light-100/70">Inventaris lebih tertata dan terpantau.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div>
               <div class="mb-5 sm:mb-8">
+                <p class="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-500">Portal manajemen aset</p>
                 <h1
-                  class="text-title-sm sm:text-title-md mb-2 font-semibold text-gray-800 dark:text-white/90"
+                  class="text-title-sm sm:text-title-md mb-2 font-semibold tracking-tight text-gray-800 dark:text-white/90"
                 >
-                  Login
+                  Masuk ke akun Anda
                 </h1>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                  Masukkan email dan password untuk masuk ke master backend.
+                  Kelola inventaris, lokasi, dan kondisi aset dengan lebih mudah.
                 </p>
               </div>
-              <div>
+              <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-xl shadow-brand-950/[0.06] sm:rounded-3xl sm:p-8 dark:border-gray-800 dark:bg-gray-900 dark:shadow-black/20">
                 <?php if ($this->session->flashdata('login_error')): ?>
                 <div class="mb-5 rounded-lg border border-error-500 bg-error-50 p-3 text-sm text-error-600 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-500">
                   <?= html_escape($this->session->flashdata('login_error')) ?>
@@ -143,36 +165,95 @@
                     </div>
                   </div>
                 </form>
-                
+                <div class="mt-5 flex items-center justify-center gap-2 text-xs text-gray-400 dark:text-gray-500">
+                  <svg class="h-4 w-4 text-emerald-500" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M10 2.5 4 5v4.3c0 3.7 2.5 6.4 6 8.2 3.5-1.8 6-4.5 6-8.2V5l-6-2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="m7.5 9.8 1.7 1.7 3.4-3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Akses aman untuk data aset organisasi
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         <div
-          class="bg-brand-950 relative hidden h-full w-full items-center lg:grid lg:w-1/2 dark:bg-white/5"
+          class="order-1 relative hidden min-h-screen w-full items-center overflow-hidden bg-gradient-to-br from-brand-950 via-slate-900 to-indigo-950 px-12 py-16 lg:flex lg:w-1/2 lg:px-16 xl:px-24"
         >
-          <div class="z-1 flex items-center justify-center">
-            <!-- ===== Common Grid Shape Start ===== -->
-            <div
-  class="absolute top-0 right-0 -z-1 w-full max-w-[250px] xl:max-w-[450px] rtl:right-auto rtl:left-0 rtl:-scale-x-100"
->
-  <img src="<?= base_url('assets/images/') ?>shape/grid-01.svg" alt="grid" />
-</div>
-<div
-  class="absolute bottom-0 left-0 -z-1 w-full max-w-[250px] rotate-180 xl:max-w-[450px] rtl:right-0 rtl:left-auto rtl:-scale-x-100"
->
-  <img src="<?= base_url('assets/images/') ?>shape/grid-01.svg" alt="grid" />
-</div>
+          <div class="pointer-events-none absolute -right-36 -top-32 h-96 w-96 rounded-full border border-white/10"></div>
+          <div class="pointer-events-none absolute -right-16 -top-12 h-72 w-72 rounded-full border border-white/10"></div>
+          <div class="pointer-events-none absolute -bottom-48 -left-40 h-[28rem] w-[28rem] rounded-full bg-blue-light-500/10 blur-3xl"></div>
+          <div class="relative z-10 mx-auto w-full max-w-xl">
+            <a href="<?= site_url('login') ?>" class="mb-16 inline-flex items-center gap-3">
+              <img src="<?= base_url('assets/images/logo/logo-icon.svg') ?>" alt="" class="h-11 w-11" />
+              <span class="text-2xl font-bold tracking-tight text-white">Sima<span class="text-blue-light-300">set</span></span>
+            </a>
 
-            <div class="flex max-w-xs flex-col items-center">
-              <a href="<?= site_url('login') ?>" class="mb-4 block">
-                <img src="<?= base_url('assets/images/') ?>logo/auth-logo.svg" alt="Logo" />
-              </a>
-              <p class="text-center text-gray-400 dark:text-white/60">
-                Master Backend &mdash; kelola data karyawan dan supplier dalam satu tempat.
+            <div class="mb-10">
+              <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium tracking-wide text-blue-light-200">
+                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                SISTEM INFORMASI MANAJEMEN ASET
+              </span>
+              <h2 class="max-w-lg text-3xl font-semibold leading-tight tracking-tight text-white xl:text-4xl">
+                Kendalikan aset, <span class="text-blue-light-300">bangun pengelolaan</span> yang lebih baik.
+              </h2>
+              <p class="mt-4 max-w-md text-sm leading-6 text-blue-light-100/75">
+                Pantau data inventaris, lokasi, kondisi, dan riwayat aset dalam satu sistem yang terintegrasi.
               </p>
             </div>
+
+            <div class="rounded-2xl border border-white/15 bg-white/[0.08] p-5 shadow-2xl shadow-black/20 backdrop-blur-sm">
+              <div class="mb-5 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium text-blue-light-100/70">RINGKASAN INVENTARIS</p>
+                  <p class="mt-1 text-sm font-semibold text-white">Ikhtisar aset</p>
+                </div>
+                <span class="rounded-lg border border-white/10 bg-white/10 p-2 text-blue-light-200">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3.75 9.75 12 4.5l8.25 5.25v9A1.5 1.5 0 0 1 18.75 20.25h-13.5A1.5 1.5 0 0 1 3.75 18.75v-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="M9 20.25v-6h6v6M3.75 9.75 12 15l8.25-5.25" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-xl border border-white/10 bg-slate-950/25 p-4">
+                  <p class="text-xs text-blue-light-100/65">Total aset</p>
+                  <div class="mt-2 flex items-end justify-between">
+                    <span class="text-2xl font-semibold text-white">Terdata</span>
+                    <span class="mb-1 rounded-full bg-emerald-400/15 px-2 py-1 text-[10px] font-medium text-emerald-300">Inventaris</span>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-white/10 bg-slate-950/25 p-4">
+                  <p class="text-xs text-blue-light-100/65">Informasi aset</p>
+                  <div class="mt-2 flex items-center gap-2">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-light-400/15 text-blue-light-200">
+                      <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M3 5.5h14M5.5 3v5M14.5 3v5M4 9h12v7.5H4V9Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span class="text-xs font-medium text-white">Lokasi &amp; kondisi</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-3 flex items-center gap-3 rounded-xl border border-white/10 bg-slate-950/25 px-4 py-3">
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-400/15 text-amber-300">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4.5 19.5h15M6 19.5V9l6-4.5L18 9v10.5M9 19.5v-6h6v6M4.5 9h15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <div>
+                  <p class="text-xs font-medium text-white">Satu pusat kendali aset</p>
+                  <p class="mt-0.5 text-[11px] text-blue-light-100/60">Data lebih tertata, keputusan lebih tepat.</p>
+                </div>
+                <svg class="ml-auto h-4 w-4 text-blue-light-100/50" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <p class="mt-8 text-xs text-blue-light-100/50">Sistem terintegrasi untuk pengelolaan aset yang transparan dan akuntabel.</p>
           </div>
         </div>
         <!-- Toggler -->
