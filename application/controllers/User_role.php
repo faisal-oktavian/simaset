@@ -16,8 +16,6 @@ class User_role extends Admin_Controller
         'master_vendor'             => 'Master Vendor',
         'master_building'           => 'Master Gedung',
         'master_product'            => 'Master Barang',
-        'karyawan'                  => 'Master Karyawan',
-        'supplier'                  => 'Master Supplier',
         'user'                      => 'User',
         'user_role'                 => 'Hak Akses',
     );

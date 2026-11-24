@@ -16,8 +16,6 @@ class Role_model extends CI_Model
         'master_vendor',
         'master_building',
         'master_product',
-        'karyawan', 
-        'supplier', 
         'user', 
         'user_role'
     );
