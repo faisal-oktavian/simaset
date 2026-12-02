@@ -21,7 +21,7 @@ module.exports = (env, argv) => ({
     path: path.resolve(__dirname, "assets"),
     // clean: true,
     clean: {
-      keep: /^css\/custom_style\.css$/,
+      keep: /^(?:css\/custom_style\.css$|images\/user\/)/,
     },
   },
   module: {

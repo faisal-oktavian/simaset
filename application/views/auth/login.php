@@ -178,11 +178,18 @@
         </div>
 
         <div
-          class="order-1 relative hidden min-h-screen w-full items-center overflow-hidden bg-gradient-to-br from-brand-950 via-slate-900 to-indigo-950 px-12 py-16 lg:flex lg:w-1/2 lg:px-16 xl:px-24"
+          class="order-1 relative hidden min-h-screen w-full items-center overflow-hidden bg-slate-950 px-12 py-16 lg:flex lg:w-1/2 lg:px-16 xl:px-24"
         >
-          <div class="pointer-events-none absolute -right-36 -top-32 h-96 w-96 rounded-full border border-white/10"></div>
-          <div class="pointer-events-none absolute -right-16 -top-12 h-72 w-72 rounded-full border border-white/10"></div>
-          <div class="pointer-events-none absolute -bottom-48 -left-40 h-[28rem] w-[28rem] rounded-full bg-blue-light-500/10 blur-3xl"></div>
+          <img
+            src="<?= base_url('assets/images/login/asset-warehouse.svg') ?>"
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-100"
+          />
+          <div class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/80 via-slate-950/45 to-slate-950/15"></div>
+          <div class="pointer-events-none absolute -right-36 -top-32 z-[2] h-96 w-96 rounded-full border border-white/10"></div>
+          <div class="pointer-events-none absolute -right-16 -top-12 z-[2] h-72 w-72 rounded-full border border-white/10"></div>
+          <div class="pointer-events-none absolute -bottom-48 -left-40 z-[2] h-[28rem] w-[28rem] rounded-full bg-blue-light-500/10 blur-3xl"></div>
           <div class="relative z-10 mx-auto w-full max-w-xl">
             <a href="<?= site_url('login') ?>" class="mb-16 inline-flex items-center gap-3">
               <img src="<?= base_url('assets/images/logo/logo-icon.svg') ?>" alt="" class="h-11 w-11" />
