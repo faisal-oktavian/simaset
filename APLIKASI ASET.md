@@ -253,6 +253,13 @@ perencanaan -> penerimaan -> penatausahaan -> distribusi -> pemeliharaan -> peng
 ================================================================================================
 USULAN NAMA APLIKASINYA -> SIMASET (Sistem Informasi Manajemen Aset)
 
+
+DEAL NAMA PROJECTNYA MENGGUNAKAN SAMEN
+SAMEN (SISTEM ASET MANAJEMEN)
+
+
+
+
 SIMASET
 │
 ├── Dashboard
@@ -349,3 +356,129 @@ SIMASET
     ├── Tanda Tangan Elektronik
     ├── Audit Trail
     └── Pengaturan
+
+
+
+Alur proses bisnis SIMASET
+
+Alurnya sesuai yang disepakati: Perencanaan → Penerimaan → Penatausahaan → Distribusi → Pemeliharaan → Penghapusan → Pelaporan.
+
+Kolom KIB, KIR dan penyusutan saya ambil langsung dari APLIKASI ASET.md. Kolom Perencanaan, Penerimaan, Distribusi, Pemeliharaan dan Penghapusan belum dirinci di dokumen, jadi itu usulan saya dari catatan rapat 30/09/2026 dan perlu dikonfirmasi.
+
+1. Perencanaan
+
+    Fungsi: 
+        mencatat rencana kebutuhan dan pengadaan sebelum barang datang. Ruang lingkupnya aset tetap (KIB A–F), aset tak berwujud, ekstrakom, pemeliharaan, pemanfaatan dan penghapusan.
+
+    Kolom usulan:
+        No. rencana, tahun anggaran, unit pengusul, jenis rencana (KIB A–F, ATB, pemeliharaan, pemanfaatan, penghapusan), Kode barang (108), nama barang, spesifikasi, volume, satuan, Estimasi harga, sumber dana, prioritas, alasan kebutuhan, Status dan approval
+
+    Catatan:
+        Khusus KIB F (konstruksi dalam pengerjaan): Pembangunan punya tiga tahap: perencanaan, konstruksi dan pengawasan. Begitu perencanaan selesai, data masuk ke KIB F. Setelah ketiga tahap lengkap, ada aksi merge dan datanya pindah ke KIB C.
+
+
+2. Penerimaan
+
+    Fungsi: 
+        mencatat barang yang datang dari penyedia ke RS. Barang KIB B dan C masuk gudang dulu (KIB C ke unit khusus tandon), lalu didistribusikan.
+
+    Kolom:
+        Tanggal serah terima, yang menjadi tanggal pembukuan. Tanggal perolehan otomatis sama dengan tanggal ini. No. BAST/surat jalan, vendor, sumber perolehan, sumber dana, cara perolehan, Harga perolehan per item (harga deal dengan vendor)
+
+    Catatan:
+        - Keterangan barang: baru atau lama (hibah), tercatat di SIMAS atau tidak
+        - Kondisi awal, foto, referensi ke rencana (opsional)
+
+
+3. Penatausahaan
+
+    Fungsi: 
+        membukukan aset ke KIB, memberi kode, QR dan label, serta menghitung penyusutan. 
+        
+    Kolom per KIB:
+        KIB	                            Isi	                              Kolom khusus
+        A Tanah                       | Tanah	                        | luas, alamat, desa, kecamatan, kab/kota, titik koordinat, status, no. dan tanggal sertifikat, peruntukan, kondisi
+        B Peralatan & mesin	          | Alat, mesin, kendaraan	        | nama, merk, ukuran (opsional), bahan, warna, serial number, ruangan, kondisi; khusus kendaraan: no. rangka, mesin, nopol, BPKB
+        C Gedung	                  | Gedung & bangunan	            | beton (ya/tidak), jumlah lantai, alamat, luas lantai, dokumen (nama, no., tanggal), relasi ke KIB A, luas tanah
+        D Jalan, jaringan, irigasi	  | Jalan, jaringan, irigasi	    | konstruksi (permanen/semi/darurat), panjang, lebar, luas, no. ruas, alamat, dokumen, relasi ke KIB A
+        E Aset tetap lainnya	      | Buku, kitab, dll.	            | judul, spesifikasi, asal daerah, pencipta, bahan, jenis, ukuran, jumlah, tahun
+        F Konstruksi dalam pengerjaan |	Pembangunan berjalan	        | lihat Perencanaan; setelah merge pindah ke KIB C
+        ATB Tak berwujud	          | Software, lisensi	            | vendor, penggunaan, spesifikasi
+        Ekstrakom	                  | Aset KIB B yang tidak terpakai	| kolom sama dengan KIB B
+
+    Kolom umum semua KIB: nomor barang (kode rekening) + nama kode rekening, tanggal pembukuan, tanggal perolehan, harga perolehan, deskripsi, kondisi (baik, rusak ringan, rusak sedang, rusak berat), keterangan.
+
+    Penyusutan:
+        - Berlaku untuk KIB B, C, D dan F (sebagian, tergantung kode kelompok).
+        - Master kode barang punya opsi memakai penyusutan atau tidak, dengan kolom umur ekonomis dan nilai residu.
+        - Jika umur gedung berubah karena renovasi, penyusutan per tahun berubah ke depan. Data yang sudah terjadi tidak terpengaruh.
+        - Data lama tetap bisa diekspor setelah aset pindah ke Aset Lain-lain.
+
+    Fitur terkait: cetak label dan barcode (foto, identitas, titik koordinat, riwayat pemeliharaan), serta peta aset.
+
+
+4. Distribusi
+
+    Fungsi: 
+        memindahkan barang dari gudang ke unit atau ruangan, mutasi antar unit, dan peminjaman antar unit. Hasilnya menjadi KIR.
+
+    Kolom distribusi dan mutasi:
+        No. dokumen, tanggal, aset, Unit asal, unit tujuan, ruangan, Pengguna / penanggung jawab, Kondisi, foto, status approval
+
+    Kolom peminjaman:
+        Peminjam, unit peminjam, Tanggal pinjam, rencana kembali, tanggal kembali, Kondisi saat pinjam dan saat kembali (baik/rusak), foto, status
+
+    KIR:
+        - Kolomnya sama dengan KIB B, ditambah tanggal berakhir (masa pakai) dan nilai buku (harga perolehan − akumulasi penyusutan).
+        - Ada tiga jenis: KIR Unit, KIR Ruangan, dan KIR RS. Barang yang ditaruh di luar ruangan dan penanggung jawabnya aset masuk KIR RS, bukan KIR unit.
+        - Ada filter barang ruangan atau bukan, dan fitur cetak (format cetak masih perlu diminta).
+
+
+5. Pemeliharaan
+
+    Fungsi: 
+        merawat dan memperbaiki aset, serta menangani alur kerusakan. Stok opname juga masuk di tahap ini.
+
+    Kolom pemeliharaan:
+        Aset, tanggal, jenis: internal (IT/ATEM/IPS) atau vendor, Uraian tindakan, nominal biaya (hanya bila memakai vendor), vendor, Foto, hasil, status, Untuk vendor: aset keluar, aset kembali, surat jalan RS dengan tanda tangan elektronik (rencana disambung ke WA chatbot), Riwayat pemeliharaan (histori)
+
+    Alur kerusakan (selalu disertai foto):
+        1. Unit melapor ke IT, ATEM atau IPS.
+        2. Ketiga unit tersebut memeriksa.
+        3. Jika benar rusak, tim melapor ke Aset.
+        4. Aset memverifikasi.
+
+    Stok opname (inventarisasi):
+        Dilakukan tiap 6 bulan, keliling semua unit.
+        Alurnya: kegiatan, scan QR, pemeriksaan, rekonsiliasi, hasil.
+        Datanya dicocokkan antara aset terpasang, belum terpasang (baru) dan rusak. Barang rusak tetap dikumpulkan dan jumlahnya harus sesuai.
+    
+6. Penghapusan
+    Fungsi: 
+        menghapus aset dengan benar tanpa langsung membuang datanya.
+
+    Alur:
+        Kondisi rusak berat. Untuk aset tanah, perpindahan tidak otomatis.
+        Aset mengusulkan penghapusan.
+        Verifikasi, lalu konsultasi ke BPKAD (approve atau tidak).
+        Jika disetujui, aset pindah ke Aset Lain-lain dan tidak lagi tampil di KIB asal.
+
+    Kolom usulan:
+        No. usulan, tanggal, aset, KIB asal, alasan, foto, status
+
+    Kolom Aset Lain-lain:
+        Nomor barang + nama kode rekening, KIB asal
+        Kode barang (kelompok), nama kode barang, spesifikasi
+        Tanggal perolehan, tanggal pembukuan
+        Tanggal reklas (diambil dari tanggal BPKAD)
+        Jumlah (volume), harga perolehan
+        Nilai penyusutan saat dipindah. Setelah itu tidak ada akumulasi lagi.
+
+7. Pelaporan
+    Fungsi: 
+        menyajikan seluruh data untuk pemeriksaan dan pelaporan.
+
+    Daftar laporan: 
+        daftar aset, KIB A–F, KIR, mutasi, peminjaman, inventarisasi, pemeliharaan, kerusakan, penghapusan, rekonsiliasi.
+
+    Semua laporan bisa difilter dan diekspor.
