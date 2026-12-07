@@ -1143,3 +1143,151 @@ CREATE TABLE IF NOT EXISTS `user_access` (
 /*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;
+
+
+-- 1) Perbaiki kode KIB A (sebelumnya 'A A')
+UPDATE `master_kib` SET `kib_code` = 'A' WHERE `idmaster_kib` = 1 AND `kib_code` = 'A A';
+
+-- 2) Tanah tidak selalu berada di gedung
+ALTER TABLE `asset`
+  MODIFY `idmaster_building` bigint unsigned NULL COMMENT 'ID gedung tempat aset berada (kosong untuk tanah). Contoh: 1';
+
+-- 3) Data khusus KIB A (1 baris per aset)
+CREATE TABLE IF NOT EXISTS `asset_kib_a` (
+  `idasset_kib_a` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT 'Primary key detail KIB A.',
+  `idasset` bigint unsigned NOT NULL COMMENT 'Relasi 1:1 ke asset.',
+  `area_m2` decimal(14,2) NOT NULL COMMENT 'Luas tanah dalam meter persegi. Contoh: 1250.50',
+  `address` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Alamat. Contoh: Jl. Mawar No. 1',
+  `village` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Desa/Kelurahan.',
+  `district` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Kecamatan.',
+  `city` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Kabupaten/Kota.',
+  `land_status` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Status tanah. Contoh: Hak Pakai',
+  `certificate_number` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Nomor hak / nomor sertifikat tanah.',
+  `certificate_date` date DEFAULT NULL COMMENT 'Tanggal sertifikat.',
+  `land_usage` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Peruntukan/penggunaan (diisi manual).',
+  `created` datetime DEFAULT NULL,
+  `createdby` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `updated` datetime DEFAULT NULL,
+  `updatedby` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` int DEFAULT '1' COMMENT '1 = aktif, 0 = dihapus (soft delete).',
+  PRIMARY KEY (`idasset_kib_a`),
+  UNIQUE KEY `uk_kib_a_asset` (`idasset`),
+  KEY `status` (`status`),
+  CONSTRAINT `fk_kib_a_asset` FOREIGN KEY (`idasset`) REFERENCES `asset` (`idasset`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Detail aset KIB A (Tanah).';
+
+-- 4) Hak akses menu baru: salin dari akses menu Master Barang
+INSERT IGNORE INTO `user_access` (`user_id`, `menu_name`, `access`, `created`, `updated`, `status`)
+SELECT `user_id`, 'aset_kib_a', `access`, NOW(), NOW(), 1
+FROM `user_access` WHERE `menu_name` = 'master_product';
+
+-- 5) Data dummy barang dan aset KIB A untuk halaman Aset Tanah
+INSERT INTO `master_category_product`
+  (`category_code`, `category_name`, `description_category`, `is_active`, `created`, `createdby`, `updated`, `updatedby`, `status`)
+SELECT 'LAND', 'Tanah', 'Kategori barang untuk aset tanah KIB A.', 1, NOW(), 'seed', NOW(), 'seed', 1
+WHERE NOT EXISTS (
+  SELECT 1 FROM `master_category_product` WHERE `category_code` = 'LAND'
+);
+
+INSERT INTO `master_product`
+  (`product_code`, `product_name`, `idmaster_category_product`, `idmaster_kib`, `service_type`, `brand`, `model`, `unit_of_measure`, `description_product`, `is_active`, `created`, `createdby`, `updated`, `updatedby`, `status`)
+SELECT
+  'LAND-001', 'Tanah', c.`idmaster_category_product`, k.`idmaster_kib`,
+  'NON_SERVICE', NULL, NULL, 'M2', 'Barang master untuk pencatatan aset tanah KIB A.',
+  1, NOW(), 'seed', NOW(), 'seed', 1
+FROM `master_category_product` c
+JOIN `master_kib` k ON k.`kib_code` = 'A' AND k.`status` = 1
+WHERE c.`category_code` = 'LAND' AND c.`status` = 1
+  AND NOT EXISTS (
+    SELECT 1 FROM `master_product` WHERE `product_code` = 'LAND-001'
+  )
+ORDER BY c.`idmaster_category_product`
+LIMIT 1;
+
+INSERT INTO `asset`
+  (`asset_code`, `asset_name`, `idmaster_product`, `idmaster_kib`, `asset_source_type`,
+   `simas_asset_number`, `simas_register_number`, `acquisition_condition`,
+   `idmaster_acquisition_source`, `acquisition_date`, `acquisition_year`, `acquisition_value`,
+   `idmaster_condition`, `idmaster_unit`, `idmaster_building`, `asset_usage_type`,
+   `asset_status`, `latitude`, `longitude`, `description_asset`, `created`, `createdby`,
+   `updated`, `updatedby`, `status`)
+SELECT
+  'AST-KIBA-DUMMY-001', 'Tanah RSUD - Lahan Utama', p.`idmaster_product`, k.`idmaster_kib`,
+  'NON_SIMAS', NULL, NULL, 'OLD', s.`idmaster_acquisition_source`,
+  '2010-02-01', 2010, 1500000000.00, c.`idmaster_condition`, u.`idmaster_unit`,
+  NULL, 'NON_SERVICE', 'ACTIVE', -7.6070942, 112.5418740,
+  'Data dummy tanah untuk lokasi utama rumah sakit.',
+  NOW(), 'seed', NOW(), 'seed', 1
+FROM `master_product` p
+JOIN `master_kib` k ON k.`kib_code` = 'A' AND k.`status` = 1
+JOIN `master_acquisition_source` s ON s.`source_code` = 'PENGADAAN' AND s.`status` = 1
+JOIN `master_condition` c ON c.`condition_code` = 'BAIK' AND c.`status` = 1
+JOIN `master_unit` u ON u.`unit_code` = 'IPS' AND u.`status` = 1
+WHERE p.`product_code` = 'LAND-001' AND p.`status` = 1
+  AND NOT EXISTS (
+    SELECT 1 FROM `asset` WHERE `asset_code` = 'AST-KIBA-DUMMY-001'
+  )
+LIMIT 1;
+
+INSERT INTO `asset`
+  (`asset_code`, `asset_name`, `idmaster_product`, `idmaster_kib`, `asset_source_type`,
+   `simas_asset_number`, `simas_register_number`, `acquisition_condition`,
+   `idmaster_acquisition_source`, `acquisition_date`, `acquisition_year`, `acquisition_value`,
+   `idmaster_condition`, `idmaster_unit`, `idmaster_building`, `asset_usage_type`,
+   `asset_status`, `latitude`, `longitude`, `description_asset`, `created`, `createdby`,
+   `updated`, `updatedby`, `status`)
+SELECT
+  'AST-KIBA-DUMMY-002', 'Tanah RSUD - Area Parkir', p.`idmaster_product`, k.`idmaster_kib`,
+  'NON_SIMAS', NULL, NULL, 'OLD', s.`idmaster_acquisition_source`,
+  '2018-06-15', 2018, 425000000.00, c.`idmaster_condition`, u.`idmaster_unit`,
+  NULL, 'NON_SERVICE', 'ACTIVE', -7.6071807, 112.5419261,
+  'Data dummy tanah untuk area parkir rumah sakit.',
+  NOW(), 'seed', NOW(), 'seed', 1
+FROM `master_product` p
+JOIN `master_kib` k ON k.`kib_code` = 'A' AND k.`status` = 1
+JOIN `master_acquisition_source` s ON s.`source_code` = 'DONATION' AND s.`status` = 1
+JOIN `master_condition` c ON c.`condition_code` = 'BAIK' AND c.`status` = 1
+JOIN `master_unit` u ON u.`unit_code` = 'IPS' AND u.`status` = 1
+WHERE p.`product_code` = 'LAND-001' AND p.`status` = 1
+  AND NOT EXISTS (
+    SELECT 1 FROM `asset` WHERE `asset_code` = 'AST-KIBA-DUMMY-002'
+  )
+LIMIT 1;
+
+INSERT INTO `asset_kib_a`
+  (`idasset`, `area_m2`, `address`, `village`, `district`, `city`, `land_status`,
+   `certificate_number`, `certificate_date`, `land_usage`, `created`, `createdby`,
+   `updated`, `updatedby`, `status`)
+SELECT
+  a.`idasset`, 12500.00, 'Jl. Raya Sumberglagah', 'Sumberglagah', 'Pacet',
+  'Kabupaten Mojokerto', 'Hak Pakai', 'DUMMY-HP-001', '2010-02-01',
+  'Lahan utama rumah sakit', NOW(), 'seed', NOW(), 'seed', 1
+FROM `asset` a
+WHERE a.`asset_code` = 'AST-KIBA-DUMMY-001'
+  AND NOT EXISTS (
+    SELECT 1 FROM `asset_kib_a` WHERE `idasset` = a.`idasset`
+  )
+LIMIT 1;
+
+INSERT INTO `asset_kib_a`
+  (`idasset`, `area_m2`, `address`, `village`, `district`, `city`, `land_status`,
+   `certificate_number`, `certificate_date`, `land_usage`, `created`, `createdby`,
+   `updated`, `updatedby`, `status`)
+SELECT
+  a.`idasset`, 2500.00, 'Jl. Raya Sumberglagah', 'Sumberglagah', 'Pacet',
+  'Kabupaten Mojokerto', 'Hak Pakai', 'DUMMY-HP-002', '2018-06-15',
+  'Area parkir rumah sakit', NOW(), 'seed', NOW(), 'seed', 1
+FROM `asset` a
+WHERE a.`asset_code` = 'AST-KIBA-DUMMY-002'
+  AND NOT EXISTS (
+    SELECT 1 FROM `asset_kib_a` WHERE `idasset` = a.`idasset`
+  )
+LIMIT 1;
+
+-- Kondisi "Rusak Sedang" tercantum pada aturan kondisi aset.
+INSERT INTO `master_condition`
+  (`condition_code`, `condition_name`, `description_condition`, `is_active`, `created`, `createdby`, `updated`, `updatedby`, `status`)
+SELECT 'RUSAK_SEDANG', 'Rusak Sedang', 'Aset mengalami kerusakan sedang.', 1, NOW(), 'seed', NOW(), 'seed', 1
+WHERE NOT EXISTS (
+  SELECT 1 FROM `master_condition` WHERE `condition_code` = 'RUSAK_SEDANG'
+);

@@ -41,6 +41,9 @@
           </ul>
         </div>
 
+        <!-- MENU SIMASET (alur bisnis; dibaca dari config/simaset_menu.php) -->
+        <?php $this->load->view('layouts/sidebar_simaset'); ?>
+
         <!-- MASTER DATA -->
         <div>
           <h3 class="mb-4 text-xs leading-5 text-gray-400 uppercase">
@@ -172,9 +175,6 @@
             
           </ul>
         </div>
-
-        <!-- MENU SIMASET (alur bisnis; dibaca dari config/simaset_menu.php) -->
-        <?php $this->load->view('layouts/sidebar_simaset'); ?>
 
         <!-- ADMINISTRATOR -->
         <?php if (!empty($menu_access['user']) || !empty($menu_access['user_role'])): ?>

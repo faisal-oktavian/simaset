@@ -2700,7 +2700,7 @@ export function registerApp(Alpine) {
     },
   }));
 
-    /* ------------------------ Master Barang (CRUD halaman terpisah, pola Supplier) */
+  /* ------------------------ Master Barang (CRUD halaman terpisah, pola Supplier) */
   Alpine.data("productList", () =>
     Object.assign(tableState(), {
       init() {
@@ -2762,6 +2762,75 @@ export function registerApp(Alpine) {
 
     destroy() {
       ["idmaster_category_product", "idmaster_kib"].forEach((name) => {
+        const $el = $(this.$refs.form.elements[name]);
+        if ($el.data("select2")) $el.select2("destroy");
+      });
+    },
+  }));
+
+  /* ------------------------ Aset KIB A (Tanah): daftar */
+  Alpine.data("kibAList", () =>
+    Object.assign(tableState(), {
+      init() {
+        this.initTable();
+      },
+      remove(id, nama) {
+        return deleteRecord({
+          url: `${baseUrl()}aset_kib_a/delete/${id}`,
+          nama,
+          label: "KIB A (Tanah)",
+          onSuccess: async () => {
+            if (typeof window.__navigateMenu === "function") {
+              await window.__navigateMenu(`${baseUrl()}aset_kib_a`, false);
+            } else {
+              window.location.reload();
+            }
+          },
+        });
+      },
+    }),
+  );
+
+  Alpine.data("KibAForm", () => ({
+    init() {
+      this.$nextTick(() => this.initSelect2());
+    },
+
+    // Semua <select data-select2> di form ini dijadikan dropdown yang bisa dicari.
+    // Form ini halaman penuh (bukan modal), jadi tidak perlu dropdownParent.
+    initSelect2() {
+      [
+        this.$refs.form.elements["idmaster_product"],
+        this.$refs.form.elements["idmaster_acquisition_source"],
+        this.$refs.form.elements["idmaster_unit"],
+        this.$refs.form.elements["idmaster_condition"],
+      ].forEach((el) => {
+        const $el = $(el);
+        $el.select2({
+          width: "100%",
+          placeholder: $el.data("placeholder") || "Pilih...",
+          allowClear: true,
+          minimumResultsForSearch: 0,
+          language: {
+            noResults: () => "Data tidak ditemukan",
+            searching: () => "Mencari...",
+          },
+        });
+
+        if (el.dataset.invalid) {
+          $el.next(".select2-container").find(".select2-selection").addClass("select2-invalid");
+        }
+
+        $el.on("change", () => {
+          const p = this.$refs.form.querySelector(`[data-error-for="${el.name}"]`);
+          if (p) p.textContent = "";
+          $el.next(".select2-container").find(".select2-selection").removeClass("select2-invalid");
+        });
+      });
+    },
+
+    destroy() {
+      ["idmaster_product", "idmaster_acquisition_source", "idmaster_unit", "idmaster_condition"].forEach((name) => {
         const $el = $(this.$refs.form.elements[name]);
         if ($el.data("select2")) $el.select2("destroy");
       });
