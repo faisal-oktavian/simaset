@@ -596,6 +596,32 @@
     }
 }
 
+.content .status-source-simas {
+    background: #eef4ff;
+    color: #3538cd;
+}
+.content .status-source-non-simas {
+    background: #f2f4f7;
+    color: #475467;
+}
+.content a.action {
+    text-decoration: none;
+}
+.content .action:focus-visible,
+.content .primary-button:focus-visible,
+.content .secondary-button:focus-visible {
+    outline: 3px solid rgb(70 95 255 / 25%);
+    outline-offset: 2px;
+}
+.dark .content .status-source-simas {
+    background: rgb(70 95 255 / 15%);
+    color: #aab8ff;
+}
+.dark .content .status-source-non-simas {
+    background: rgb(255 255 255 / 5%);
+    color: #98a2b3;
+}
+
 .select2-selection {
     padding: 10px;
 }
