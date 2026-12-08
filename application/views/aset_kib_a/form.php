@@ -81,16 +81,16 @@ $text = function ($name, $label, $required, $max, $placeholder = '', $type = 'te
         <h4 class="mt-2 text-sm font-semibold text-gray-800 lg:col-span-2 dark:text-white/90">Perolehan</h4>
         <?= $text('acquisition_date', 'Tanggal Pembukuan / Perolehan', TRUE, 0, '', 'date') ?>
         <?= $select2('idmaster_acquisition_source', 'Cara Perolehan', $sources, TRUE, 'Pilih cara perolehan...', FALSE) ?>
-        <?= $text('acquisition_value', 'Harga (Rp)', TRUE, 0, '0', 'number', 'step="0.01" min="0"') ?>
+        <?= $text('acquisition_value', 'Harga (Rp)', TRUE, 0, '0,00', 'text', 'inputmode="decimal" data-format-number="2"') ?>
 
         <!-- ============ DATA TANAH ============ -->
         <h4 class="mt-2 text-sm font-semibold text-gray-800 lg:col-span-2 dark:text-white/90">Data Tanah</h4>
-        <?= $text('area_m2', 'Luas (m²)', TRUE, 0, '1250.50', 'number', 'step="0.01" min="0"') ?>
+        <?= $text('area_m2', 'Luas (m²)', TRUE, 0, '1.250,50', 'text', 'inputmode="decimal" data-format-number="2"') ?>
         <?= $text('address', 'Alamat', TRUE, 255, 'Jl. Mawar No. 1') ?>
         <?= $text('village', 'Desa / Kelurahan', TRUE, 100) ?>
         <?= $text('district', 'Kecamatan', TRUE, 100) ?>
         <?= $text('city', 'Kab / Kota', TRUE, 100) ?>
-        <?= $text('land_status', 'Status Hak Tanah', TRUE, 100, 'Contoh: Hak Pakai', 'text', 'list="land-status-list" required') ?>
+        <?= $text('land_status', 'Status Hak Tanah', TRUE, 100, 'Contoh: Hak Pakai', 'text') ?>
         <datalist id="land-status-list">
           <option value="Hak Pakai"></option>
           <option value="Hak Milik"></option>

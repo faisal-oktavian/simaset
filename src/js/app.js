@@ -19,6 +19,73 @@ const formatRupiah = (value) => {
   const digits = String(value ?? "").replace(/\D/g, "");
   return digits ? new Intl.NumberFormat("id-ID").format(Number(digits)) : "";
 };
+const numberParts = (value, precision) => {
+  let raw = String(value ?? "").trim();
+  const negative = raw.startsWith("-");
+  raw = raw.replace(/[^\d.,]/g, "");
+  if (!raw) return { integer: "", fraction: "", decimal: false, negative: false };
+
+  let integer = raw;
+  let fraction = "";
+  let decimal = false;
+  if (raw.includes(",")) {
+    const separator = raw.lastIndexOf(",");
+    integer = raw.slice(0, separator).replace(/[.,]/g, "");
+    fraction = raw.slice(separator + 1).replace(/\D/g, "").slice(0, precision);
+    decimal = precision > 0;
+  } else if (precision > 0 && raw.includes(".")) {
+    const separator = raw.lastIndexOf(".");
+    const suffixLength = raw.length - separator - 1;
+    if (raw.indexOf(".") === separator && suffixLength <= precision) {
+      integer = raw.slice(0, separator);
+      fraction = raw.slice(separator + 1).replace(/\D/g, "").slice(0, precision);
+      decimal = true;
+    } else {
+      integer = raw.replace(/\./g, "");
+    }
+  }
+
+  integer = integer.replace(/\D/g, "").replace(/^0+(?=\d)/, "") || "0";
+  return { integer, fraction, decimal, negative };
+};
+const numberPrecision = (input) => {
+  const precision = Number(input.dataset.formatNumber);
+  return Number.isInteger(precision) && precision >= 0 ? precision : 2;
+};
+const formatNumberInput = (input) => {
+  if (!(input instanceof HTMLInputElement)) return;
+  const { integer, fraction, decimal, negative } = numberParts(input.value, numberPrecision(input));
+  if (!integer) {
+    input.value = "";
+    return;
+  }
+  const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  input.value = `${negative ? "-" : ""}${grouped}${decimal ? `,${fraction}` : ""}`;
+};
+const normalizeNumberInput = (input) => {
+  const { integer, fraction, negative } = numberParts(input.value, numberPrecision(input));
+  if (!integer) return "";
+  return `${negative ? "-" : ""}${integer}${fraction ? `.${fraction}` : ""}`;
+};
+const formatNumberInputs = (root) => {
+  root.querySelectorAll("input[data-format-number]").forEach(formatNumberInput);
+};
+window.formatNumberInput = formatNumberInput;
+formatNumberInputs(document);
+
+document.addEventListener("input", (event) => {
+  if (event.target instanceof HTMLInputElement && event.target.matches("input[data-format-number]")) {
+    formatNumberInput(event.target);
+  }
+});
+document.addEventListener("formdata", (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  form.querySelectorAll("input[data-format-number][name]").forEach((input) => {
+    event.formData.set(input.name, normalizeNumberInput(input));
+  });
+});
+document.addEventListener("app:page-updated", () => formatNumberInputs(document));
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
   "&": "&amp;",
   "<": "&lt;",
