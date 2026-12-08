@@ -5,6 +5,7 @@
   $area_cls   = 'dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30';
   $label_cls  = 'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400';
   $opt_cls    = 'text-gray-700 dark:bg-gray-900 dark:text-gray-400';
+  $err        = '<p class="text-theme-xs mt-1.5 text-error-500" data-error-for="%s">%s</p>';
   $chevron    = '<span class="pointer-events-none absolute top-1/2 right-4 z-30 -translate-y-1/2 text-gray-500 dark:text-gray-400"><svg class="stroke-current" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.79175 7.39551L10.0001 12.6038L15.2084 7.39551" stroke="" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span>';
   $btn_cls   = 'shadow-theme-xs inline-flex items-center justify-center rounded-lg bg-white px-4 py-3 text-sm font-medium text-gray-700 ring-1 ring-gray-300 transition ring-inset hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/3';
 
@@ -24,11 +25,6 @@
   $cls = function ($field) use ($input_cls, $input_err, $bad) {
       return $bad($field) ? $input_err : $input_cls;
   };
-  $field_error = function ($field) {
-      $message = strip_tags((string) form_error($field));
-      return '<p class="text-theme-xs mt-1.5 text-error-500" data-error-for="' . html_escape($field) . '">' . html_escape($message) . '</p>';
-  };
-
   $source_type = (string) $val('asset_source_type', 'SIMAS');
   $acquisition_condition = (string) $val('acquisition_condition', 'NEW');
 ?>
@@ -66,13 +62,13 @@
               </option>
             <?php endforeach; ?>
           </select>
-          <?= $field_error('idmaster_product') ?>
+          <?= sprintf($err, 'idmaster_product', html_escape(strip_tags((string) form_error('idmaster_product')))) ?>
         </div>
 
         <div>
           <label class="<?= $label_cls ?>">Deskripsi Aset<span class="text-error-500">*</span></label>
           <input type="text" name="asset_name" maxlength="255" value="<?= html_escape($val('asset_name')) ?>" placeholder="Tanah Gedung Utama RS" class="<?= $cls('asset_name') ?>" />
-          <?= $field_error('asset_name') ?>
+          <?= sprintf($err, 'asset_name', html_escape(strip_tags((string) form_error('asset_name')))) ?>
         </div>
 
         <div>
@@ -87,7 +83,7 @@
             </select>
             <?= $chevron ?>
           </div>
-          <?= $field_error('asset_source_type') ?>
+          <?= sprintf($err, 'asset_source_type', html_escape(strip_tags((string) form_error('asset_source_type')))) ?>
         </div>
 
         <div>
@@ -102,19 +98,19 @@
             </select>
             <?= $chevron ?>
           </div>
-          <?= $field_error('acquisition_condition') ?>
+          <?= sprintf($err, 'acquisition_condition', html_escape(strip_tags((string) form_error('acquisition_condition')))) ?>
         </div>
 
         <div>
           <label class="<?= $label_cls ?>">Nomor Aset SIMAS</label>
           <input type="text" name="simas_asset_number" maxlength="100" value="<?= html_escape($val('simas_asset_number')) ?>" placeholder="Diisi bila tercatat di SIMAS" class="<?= $cls('simas_asset_number') ?>" />
-          <?= $field_error('simas_asset_number') ?>
+          <?= sprintf($err, 'simas_asset_number', html_escape(strip_tags((string) form_error('simas_asset_number')))) ?>
         </div>
 
         <div>
           <label class="<?= $label_cls ?>">Nomor Register SIMAS</label>
           <input type="text" name="simas_register_number" maxlength="100" value="<?= html_escape($val('simas_register_number')) ?>" class="<?= $cls('simas_register_number') ?>" />
-          <?= $field_error('simas_register_number') ?>
+          <?= sprintf($err, 'simas_register_number', html_escape(strip_tags((string) form_error('simas_register_number')))) ?>
         </div>
 
         <h4 class="mt-2 text-sm font-semibold text-gray-800 lg:col-span-2 dark:text-white/90">Perolehan</h4>
@@ -122,7 +118,7 @@
         <div>
           <label class="<?= $label_cls ?>">Tanggal Pembukuan / Perolehan<span class="text-error-500">*</span></label>
           <input type="date" name="acquisition_date" value="<?= html_escape($val('acquisition_date')) ?>" class="<?= $cls('acquisition_date') ?>" />
-          <?= $field_error('acquisition_date') ?>
+          <?= sprintf($err, 'acquisition_date', html_escape(strip_tags((string) form_error('acquisition_date')))) ?>
         </div>
 
         <div>
@@ -136,13 +132,13 @@
               </option>
             <?php endforeach; ?>
           </select>
-          <?= $field_error('idmaster_acquisition_source') ?>
+          <?= sprintf($err, 'idmaster_acquisition_source', html_escape(strip_tags((string) form_error('idmaster_acquisition_source')))) ?>
         </div>
 
         <div>
           <label class="<?= $label_cls ?>">Harga (Rp)<span class="text-error-500">*</span></label>
           <input type="text" inputmode="decimal" data-format-number="2" name="acquisition_value" value="<?= html_escape($val('acquisition_value')) ?>" placeholder="0,00" class="<?= $cls('acquisition_value') ?>" />
-          <?= $field_error('acquisition_value') ?>
+          <?= sprintf($err, 'acquisition_value', html_escape(strip_tags((string) form_error('acquisition_value')))) ?>
         </div>
 
         <h4 class="mt-2 text-sm font-semibold text-gray-800 lg:col-span-2 dark:text-white/90">Data Tanah</h4>
@@ -150,37 +146,37 @@
         <div>
           <label class="<?= $label_cls ?>">Luas (m²)<span class="text-error-500">*</span></label>
           <input type="text" inputmode="decimal" data-format-number="2" name="area_m2" value="<?= html_escape($val('area_m2')) ?>" placeholder="1.250,50" class="<?= $cls('area_m2') ?>" />
-          <?= $field_error('area_m2') ?>
+          <?= sprintf($err, 'area_m2', html_escape(strip_tags((string) form_error('area_m2')))) ?>
         </div>
 
         <div>
           <label class="<?= $label_cls ?>">Alamat<span class="text-error-500">*</span></label>
           <input type="text" name="address" maxlength="255" value="<?= html_escape($val('address')) ?>" placeholder="Jl. Mawar No. 1" class="<?= $cls('address') ?>" />
-          <?= $field_error('address') ?>
+          <?= sprintf($err, 'address', html_escape(strip_tags((string) form_error('address')))) ?>
         </div>
 
         <div>
           <label class="<?= $label_cls ?>">Desa / Kelurahan<span class="text-error-500">*</span></label>
           <input type="text" name="village" maxlength="100" value="<?= html_escape($val('village')) ?>" class="<?= $cls('village') ?>" />
-          <?= $field_error('village') ?>
+          <?= sprintf($err, 'village', html_escape(strip_tags((string) form_error('village')))) ?>
         </div>
 
         <div>
           <label class="<?= $label_cls ?>">Kecamatan<span class="text-error-500">*</span></label>
           <input type="text" name="district" maxlength="100" value="<?= html_escape($val('district')) ?>" class="<?= $cls('district') ?>" />
-          <?= $field_error('district') ?>
+          <?= sprintf($err, 'district', html_escape(strip_tags((string) form_error('district')))) ?>
         </div>
 
         <div>
           <label class="<?= $label_cls ?>">Kab / Kota<span class="text-error-500">*</span></label>
           <input type="text" name="city" maxlength="100" value="<?= html_escape($val('city')) ?>" class="<?= $cls('city') ?>" />
-          <?= $field_error('city') ?>
+          <?= sprintf($err, 'city', html_escape(strip_tags((string) form_error('city')))) ?>
         </div>
 
         <div>
           <label class="<?= $label_cls ?>">Status Hak Tanah<span class="text-error-500">*</span></label>
           <input type="text" name="land_status" maxlength="100" value="<?= html_escape($val('land_status')) ?>" placeholder="Contoh: Hak Pakai" class="<?= $cls('land_status') ?>" />
-          <?= $field_error('land_status') ?>
+          <?= sprintf($err, 'land_status', html_escape(strip_tags((string) form_error('land_status')))) ?>
           <datalist id="land-status-list">
             <option value="Hak Pakai"></option>
             <option value="Hak Milik"></option>
@@ -193,19 +189,19 @@
         <div>
           <label class="<?= $label_cls ?>">Nomor Hak (No. Sertifikat)</label>
           <input type="text" name="certificate_number" maxlength="100" value="<?= html_escape($val('certificate_number')) ?>" class="<?= $cls('certificate_number') ?>" />
-          <?= $field_error('certificate_number') ?>
+          <?= sprintf($err, 'certificate_number', html_escape(strip_tags((string) form_error('certificate_number')))) ?>
         </div>
 
         <div>
           <label class="<?= $label_cls ?>">Tanggal Sertifikat</label>
           <input type="date" name="certificate_date" value="<?= html_escape($val('certificate_date')) ?>" class="<?= $cls('certificate_date') ?>" />
-          <?= $field_error('certificate_date') ?>
+          <?= sprintf($err, 'certificate_date', html_escape(strip_tags((string) form_error('certificate_date')))) ?>
         </div>
 
         <div>
           <label class="<?= $label_cls ?>">Peruntukan (Penggunaan)<span class="text-error-500">*</span></label>
           <input type="text" name="land_usage" maxlength="255" value="<?= html_escape($val('land_usage')) ?>" placeholder="Diisi manual" required class="<?= $cls('land_usage') ?>" />
-          <?= $field_error('land_usage') ?>
+          <?= sprintf($err, 'land_usage', html_escape(strip_tags((string) form_error('land_usage')))) ?>
         </div>
 
         <h4 class="mt-2 text-sm font-semibold text-gray-800 lg:col-span-2 dark:text-white/90">Penanggung Jawab & Kondisi</h4>
@@ -221,7 +217,7 @@
               </option>
             <?php endforeach; ?>
           </select>
-          <?= $field_error('idmaster_unit') ?>
+          <?= sprintf($err, 'idmaster_unit', html_escape(strip_tags((string) form_error('idmaster_unit')))) ?>
         </div>
 
         <div>
@@ -235,13 +231,13 @@
               </option>
             <?php endforeach; ?>
           </select>
-          <?= $field_error('idmaster_condition') ?>
+          <?= sprintf($err, 'idmaster_condition', html_escape(strip_tags((string) form_error('idmaster_condition')))) ?>
         </div>
 
         <div class="lg:col-span-2">
           <label class="<?= $label_cls ?>">Keterangan</label>
           <textarea name="description_asset" rows="3" maxlength="2000" placeholder="Keterangan (isi manual)..." class="<?= $area_cls ?><?= $bad('description_asset') ? ' border-error-500 dark:border-error-500' : '' ?>"><?= html_escape($val('description_asset')) ?></textarea>
-          <?= $field_error('description_asset') ?>
+          <?= sprintf($err, 'description_asset', html_escape(strip_tags((string) form_error('description_asset')))) ?>
         </div>
 
         <div x-data="buildingForm()" data-lat="<?= html_escape($val('latitude')) ?>" data-lng="<?= html_escape($val('longitude')) ?>" class="lg:col-span-2">
@@ -262,12 +258,12 @@
             <div>
               <label class="<?= $label_cls ?>">Latitude<span class="text-error-500">*</span></label>
               <input type="text" inputmode="decimal" name="latitude" x-ref="lat" @change="syncFromInputs()" value="<?= html_escape($val('latitude')) ?>" placeholder="-7.1234567" required class="<?= $cls('latitude') ?>" />
-              <?= $field_error('latitude') ?>
+              <?= sprintf($err, 'latitude', html_escape(strip_tags((string) form_error('latitude')))) ?>
             </div>
             <div>
               <label class="<?= $label_cls ?>">Longitude<span class="text-error-500">*</span></label>
               <input type="text" inputmode="decimal" name="longitude" x-ref="lng" @change="syncFromInputs()" value="<?= html_escape($val('longitude')) ?>" placeholder="112.1234567" required class="<?= $cls('longitude') ?>" />
-              <?= $field_error('longitude') ?>
+              <?= sprintf($err, 'longitude', html_escape(strip_tags((string) form_error('longitude')))) ?>
             </div>
           </div>
 
