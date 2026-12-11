@@ -21,6 +21,7 @@ class User extends Admin_Controller
         'master_building',
         'master_product',
         'aset_kib_a',
+        'aset_kib_b',
         'user', 
         'user_role'
     );

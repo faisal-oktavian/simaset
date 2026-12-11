@@ -17,6 +17,7 @@ class User_role extends Admin_Controller
         'master_building'           => 'Master Gedung',
         'master_product'            => 'Master Barang',
         'aset_kib_a'                => 'Aset KIB A (Tanah)',
+        'aset_kib_b'                => 'Aset KIB B (Peralatan & Mesin)',
         'user'                      => 'User',
         'user_role'                 => 'Hak Akses',
     );

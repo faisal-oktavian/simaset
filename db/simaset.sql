@@ -1291,3 +1291,94 @@ SELECT 'RUSAK_SEDANG', 'Rusak Sedang', 'Aset mengalami kerusakan sedang.', 1, NO
 WHERE NOT EXISTS (
   SELECT 1 FROM `master_condition` WHERE `condition_code` = 'RUSAK_SEDANG'
 );
+
+
+
+CREATE TABLE IF NOT EXISTS `asset_kib_b` (
+  `idasset_kib_b` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT 'Primary key detail KIB B.',
+  `idasset` bigint unsigned NOT NULL COMMENT 'Relasi 1:1 ke asset.',
+  `size_asset` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Ukuran (tidak wajib). Contoh: 120 x 60 cm',
+  `material` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Bahan. Contoh: Besi',
+  `color` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Warna. Contoh: Putih',
+  `chassis_number` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Nomor rangka (khusus kendaraan).',
+  `engine_number` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Nomor mesin (khusus kendaraan).',
+  `plate_number` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Nomor polisi (khusus kendaraan). Contoh: L 1234 AB',
+  `bpkb_number` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Nomor BPKB (khusus kendaraan).',
+  `created` datetime DEFAULT NULL,
+  `createdby` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `updated` datetime DEFAULT NULL,
+  `updatedby` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` int DEFAULT '1' COMMENT '1 = aktif, 0 = dihapus (soft delete).',
+  PRIMARY KEY (`idasset_kib_b`),
+  UNIQUE KEY `uk_kib_b_asset` (`idasset`),
+  KEY `idx_kib_b_plate` (`plate_number`),
+  KEY `status` (`status`),
+  CONSTRAINT `fk_kib_b_asset` FOREIGN KEY (`idasset`) REFERENCES `asset` (`idasset`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Detail aset KIB B (Peralatan dan Mesin).';
+
+INSERT IGNORE INTO `user_access` (`user_id`, `menu_name`, `access`, `created`, `updated`, `status`)
+SELECT `user_id`, 'aset_kib_b', `access`, NOW(), NOW(), 1
+FROM `user_access` WHERE `menu_name` = 'master_product';
+
+
+-- DATA DUMMY KIB A & KIB B (untuk uji coba). Jalankan SETELAH migrasi_kib_a.sql dan migrasi_kib_b.sql.
+-- Semua kode aset berawalan DMY- sehingga mudah dihapus (lihat bagian paling bawah).
+
+SET @kibA   = (SELECT idmaster_kib FROM master_kib WHERE kib_code = 'A' AND status = 1 LIMIT 1);
+SET @kibB   = (SELECT idmaster_kib FROM master_kib WHERE kib_code = 'B' AND status = 1 LIMIT 1);
+SET @prodA  = (SELECT idmaster_product FROM master_product WHERE idmaster_kib = @kibA AND status = 1 AND is_active = 1 ORDER BY idmaster_product LIMIT 1);
+SET @prodB  = (SELECT idmaster_product FROM master_product WHERE idmaster_kib = @kibB AND status = 1 AND is_active = 1 ORDER BY idmaster_product LIMIT 1);
+SET @unit   = (SELECT idmaster_unit FROM master_unit WHERE status = 1 AND is_active = 1 ORDER BY idmaster_unit LIMIT 1);
+SET @src    = (SELECT idmaster_acquisition_source FROM master_acquisition_source WHERE status = 1 AND is_active = 1 ORDER BY idmaster_acquisition_source LIMIT 1);
+SET @baik   = COALESCE((SELECT idmaster_condition FROM master_condition WHERE condition_code = 'BAIK' AND status = 1 LIMIT 1),
+                       (SELECT idmaster_condition FROM master_condition WHERE status = 1 AND is_active = 1 ORDER BY idmaster_condition LIMIT 1));
+SET @ringan = COALESCE((SELECT idmaster_condition FROM master_condition WHERE condition_code = 'RUSAK_RINGAN' AND status = 1 LIMIT 1), @baik);
+SET @fund   = (SELECT idmaster_funding_source FROM master_funding_source WHERE status = 1 AND is_active = 1 ORDER BY idmaster_funding_source LIMIT 1);
+SET @vendor = (SELECT idmaster_vendor FROM master_vendor WHERE status = 1 AND is_active = 1 ORDER BY idmaster_vendor LIMIT 1);
+SET @room   = (SELECT idmaster_room FROM master_room WHERE status = 1 AND is_active = 1 ORDER BY idmaster_room LIMIT 1);
+SET @bld    = COALESCE((SELECT idmaster_building FROM master_room WHERE idmaster_room = @room),
+                       (SELECT idmaster_building FROM master_building WHERE status = 1 AND is_active = 1 ORDER BY idmaster_building LIMIT 1));
+
+-- Cek cepat: tidak boleh NULL (kecuali @fund/@vendor/@room bila memang belum ada datanya)
+SELECT @kibA kibA, @kibB kibB, @prodA prodA, @prodB prodB, @unit unit, @src sumber, @baik baik, @ringan ringan, @fund dana, @vendor vendor, @room ruangan, @bld gedung;
+
+-- =========================== KIB A (TANAH) ===========================
+INSERT INTO asset (asset_code, asset_name, idmaster_product, idmaster_kib, asset_source_type, simas_asset_number, simas_register_number,
+  acquisition_condition, idmaster_acquisition_source, acquisition_date, acquisition_year, acquisition_value, idmaster_condition, idmaster_unit,
+  idmaster_building, asset_usage_type, asset_status, latitude, longitude, description_asset, created, createdby, updated, updatedby, status)
+VALUES
+('DMY-A-001', 'Tanah Gedung Utama Rumah Sakit', @prodA, @kibA, 'SIMAS', 'SIMAS-A-0001', 'REG-A-0001', 'OLD', @src, '2010-03-15', 2010, 4500000000.00, @baik, @unit, @bld, 'NON_SERVICE', 'ACTIVE', -7.7956000, 110.3695000, 'Lahan induk gedung rawat jalan dan IGD.', NOW(), 'dummy', NOW(), 'dummy', 1),
+('DMY-A-002', 'Tanah Lahan Parkir Timur',          @prodA, @kibA, 'SIMAS', 'SIMAS-A-0002', 'REG-A-0002', 'OLD', @src, '2012-08-01', 2012, 1250000000.00, @baik, @unit, NULL, 'NON_SERVICE', 'ACTIVE', -7.7961000, 110.3702000, NULL, NOW(), 'dummy', NOW(), 'dummy', 1),
+('DMY-A-003', 'Tanah Calon Gedung Rawat Inap',     @prodA, @kibA, 'NON_SIMAS', NULL, NULL,         'NEW', @src, '2024-05-20', 2024, 3200000000.00, @baik, @unit, NULL, 'NON_SERVICE', 'ACTIVE', NULL, NULL, 'Belum bersertifikat, proses pengurusan.', NOW(), 'dummy', NOW(), 'dummy', 1);
+
+INSERT INTO asset_kib_a (idasset, area_m2, address, village, district, city, land_status, certificate_number, certificate_date, land_usage, created, createdby, updated, updatedby, status)
+SELECT idasset, 5200.00, 'Jl. Kesehatan No. 1', 'Sleman', 'Sleman', 'Sleman', 'Hak Pakai', '12.04.05.01.1.00001', '2010-04-02', 'Bangunan rumah sakit', NOW(), 'dummy', NOW(), 'dummy', 1 FROM asset WHERE asset_code = 'DMY-A-001'
+UNION ALL
+SELECT idasset, 1850.75, 'Jl. Kesehatan No. 3', 'Sleman', 'Sleman', 'Sleman', 'Hak Milik', '12.04.05.01.1.00002', '2012-09-10', 'Lahan parkir', NOW(), 'dummy', NOW(), 'dummy', 1 FROM asset WHERE asset_code = 'DMY-A-002'
+UNION ALL
+SELECT idasset, 3400.00, 'Jl. Melati No. 7', 'Caturtunggal', 'Depok', 'Sleman', 'Belum bersertifikat', NULL, NULL, NULL, NOW(), 'dummy', NOW(), 'dummy', 1 FROM asset WHERE asset_code = 'DMY-A-003';
+
+-- ====================== KIB B (PERALATAN DAN MESIN) ======================
+INSERT INTO asset (asset_code, asset_name, idmaster_product, idmaster_kib, asset_source_type, simas_asset_number, simas_register_number,
+  acquisition_condition, idmaster_acquisition_source, idmaster_funding_source, acquisition_date, acquisition_year, acquisition_value, idmaster_vendor,
+  purchase_document_number, brand, model, serial_number, asset_number, idmaster_condition, idmaster_unit, idmaster_building, idmaster_room,
+  asset_usage_type, asset_status, description_asset, created, createdby, updated, updatedby, status)
+VALUES
+('DMY-B-001', 'Ventilator ICU',               @prodB, @kibB, 'SIMAS', 'SIMAS-B-0001', 'REG-B-0001', 'NEW', @src, @fund, '2023-02-14', 2023, 485000000.00, @vendor, 'SPK/023/2023', 'Drager',    'Evita V300',     'DMY-SN-0001', 'NA-0001', @baik,   @unit, @bld, @room, 'SERVICE',     'ACTIVE', 'Ruang ICU bed 3.', NOW(), 'dummy', NOW(), 'dummy', 1),
+('DMY-B-002', 'Ambulans Transport Pasien',     @prodB, @kibB, 'SIMAS', 'SIMAS-B-0002', 'REG-B-0002', 'NEW', @src, @fund, '2022-11-03', 2022, 780000000.00, @vendor, 'SPK/110/2022', 'Toyota',    'Hiace Commuter', 'DMY-SN-0002', 'NA-0002', @baik,   @unit, NULL, NULL,  'SERVICE',     'ACTIVE', NULL, NOW(), 'dummy', NOW(), 'dummy', 1),
+('DMY-B-003', 'Komputer PC Pendaftaran',       @prodB, @kibB, 'NON_SIMAS', NULL, NULL,           'NEW', @src, @fund, '2024-01-22', 2024, 12500000.00,  @vendor, 'SPK/005/2024', 'Dell',      'OptiPlex 3000',  'DMY-SN-0003', 'NA-0003', @baik,   @unit, @bld, @room, 'NON_SERVICE', 'ACTIVE', NULL, NOW(), 'dummy', NOW(), 'dummy', 1),
+('DMY-B-004', 'Tempat Tidur Pasien Elektrik',  @prodB, @kibB, 'SIMAS', 'SIMAS-B-0004', 'REG-B-0004', 'OLD', @src, @fund, '2018-06-30', 2018, 28000000.00,  @vendor, NULL,           'Hill-Rom', 'Advanta 2',      NULL,          'NA-0004', @ringan, @unit, @bld, @room, 'SERVICE',     'ACTIVE', 'Engsel sandaran kepala longgar.', NOW(), 'dummy', NOW(), 'dummy', 1);
+
+INSERT INTO asset_kib_b (idasset, size_asset, material, color, chassis_number, engine_number, plate_number, bpkb_number, created, createdby, updated, updatedby, status)
+SELECT idasset, '120 x 80 x 160 cm', 'Besi', 'Abu-abu', NULL, NULL, NULL, NULL, NOW(), 'dummy', NOW(), 'dummy', 1 FROM asset WHERE asset_code = 'DMY-B-001'
+UNION ALL
+SELECT idasset, NULL, 'Baja', 'Putih', 'MHFXX1234P5678901', '2TRFE1234567', 'AB 1234 XY', 'BPKB-0098765', NOW(), 'dummy', NOW(), 'dummy', 1 FROM asset WHERE asset_code = 'DMY-B-002'
+UNION ALL
+SELECT idasset, NULL, 'Plastik', 'Hitam', NULL, NULL, NULL, NULL, NOW(), 'dummy', NOW(), 'dummy', 1 FROM asset WHERE asset_code = 'DMY-B-003'
+UNION ALL
+SELECT idasset, '210 x 95 cm', 'Besi', 'Biru', NULL, NULL, NULL, NULL, NOW(), 'dummy', NOW(), 'dummy', 1 FROM asset WHERE asset_code = 'DMY-B-004';
+
+-- ====================== HAPUS DATA DUMMY (bila sudah tidak dipakai) ======================
+-- DELETE FROM asset_kib_a WHERE idasset IN (SELECT idasset FROM asset WHERE asset_code LIKE 'DMY-%');
+-- DELETE FROM asset_kib_b WHERE idasset IN (SELECT idasset FROM asset WHERE asset_code LIKE 'DMY-%');
+-- DELETE FROM asset WHERE asset_code LIKE 'DMY-%';

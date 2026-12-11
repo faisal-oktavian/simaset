@@ -625,3 +625,13 @@
 .select2-selection {
     padding: 10px;
 }
+
+.form .select2-container--default .select2-selection.select2-invalid {
+    border-color: #f04438 !important;
+    box-shadow: 0 0 0 3px rgb(240 68 56 / 10%);
+}
+
+.dark .form .select2-container--default .select2-selection.select2-invalid {
+    border-color: #f97066 !important;
+    box-shadow: 0 0 0 3px rgb(240 68 56 / 15%);
+}

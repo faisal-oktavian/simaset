@@ -56,7 +56,7 @@ $config['simaset_menu'] = array(
                 'label' => 'KIB B - Peralatan & Mesin',         
                 'url' => 'aset_kib_b', 
                 'icon' => 'cpu',          
-                'ready' => FALSE
+                'ready' => TRUE
             ),
             array(
                 'key' => 'aset_kib_c', 

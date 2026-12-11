@@ -2903,6 +2903,83 @@ export function registerApp(Alpine) {
       });
     },
   }));
+
+  Alpine.data("KibBForm", () => {
+    const selectNames = [
+      "idmaster_product",
+      "idmaster_acquisition_source",
+      "idmaster_funding_source",
+      "idmaster_vendor",
+      "idmaster_unit",
+      "idmaster_condition",
+      "idmaster_building",
+      "idmaster_room",
+    ];
+
+    return {
+      init() {
+        this.$nextTick(() => this.initSelect2());
+      },
+
+      initSelect2() {
+        selectNames.forEach((name) => {
+          const el = this.$refs.form.elements[name];
+          const $el = $(el);
+          $el.select2({
+            width: "100%",
+            placeholder: $el.data("placeholder") || "Pilih...",
+            allowClear: true,
+            minimumResultsForSearch: 0,
+            language: {
+              noResults: () => "Data tidak ditemukan",
+              searching: () => "Mencari...",
+            },
+          });
+
+          if (el.dataset.invalid) {
+            $el.next(".select2-container").find(".select2-selection").addClass("select2-invalid");
+          }
+
+          $el.on("change", () => {
+            const p = this.$refs.form.querySelector(`[data-error-for="${name}"]`);
+            if (p) p.textContent = "";
+            $el.next(".select2-container").find(".select2-selection").removeClass("select2-invalid");
+          });
+        });
+      },
+
+      destroy() {
+        selectNames.forEach((name) => {
+          const $el = $(this.$refs.form.elements[name]);
+          if ($el.data("select2")) $el.select2("destroy");
+        });
+      },
+    };
+  });
+
+  
+  /* ------------------------ Aset KIB B (Peralatan dan Mesin): daftar */
+  Alpine.data("kibBList", () =>
+    Object.assign(tableState(), {
+      init() {
+        this.initTable();
+      },
+      remove(id, nama) {
+        return deleteRecord({
+          url: `${baseUrl()}aset_kib_b/delete/${id}`,
+          nama,
+          label: "aset",
+          onSuccess: async () => {
+            if (typeof window.__navigateMenu === "function") {
+              await window.__navigateMenu(`${baseUrl()}aset_kib_b`, false);
+            } else {
+              window.location.reload();
+            }
+          },
+        });
+      },
+    }),
+  );
     
   /* ------------------------ Master Supplier (CRUD halaman terpisah) */
   Alpine.data("supplierList", () =>
